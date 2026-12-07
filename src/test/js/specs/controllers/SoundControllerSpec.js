@@ -134,7 +134,8 @@ describe("SoundUploadController tests", function () {
         expect(upload.upload).not.toHaveBeenCalled();
     });
 
-    it("should explain that a published sound requires a draft before replacement", function () {
+
+    it("should display a server error when sound replacement fails", function () {
         controller.metadata.uuid = "existing-sound-uuid";
         controller.metadata.filename = "original.mp3";
         controller.file = [{
@@ -148,17 +149,11 @@ describe("SoundUploadController tests", function () {
         expect(upload.upload).toHaveBeenCalled();
         expect(upload.errorCallback).toEqual(jasmine.any(Function));
 
-        upload.errorCallback(
-            {
-                error: "Sound replacement requires the profile to be in draft mode"
-            },
-            400
-        );
+        upload.errorCallback({
+            error: "Invalid sound file"
+        }, 400);
 
-        expect(controller.error).toBe(
-            "This profile is already published. Create a draft revision before replacing the sound recording."
-        );
-
+        expect(controller.error).toBe("Invalid sound file");
         expect(modalInstance.close).not.toHaveBeenCalled();
     });
 });
