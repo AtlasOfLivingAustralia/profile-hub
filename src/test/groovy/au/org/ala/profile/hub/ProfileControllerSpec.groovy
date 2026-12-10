@@ -4,6 +4,13 @@ import au.org.ala.web.AuthService
 import grails.testing.web.controllers.ControllerUnitTest
 import org.apache.http.HttpStatus
 import spock.lang.Specification
+import groovy.json.JsonOutput
+import org.springframework.mock.web.MockMultipartFile
+import org.springframework.mock.web.MockMultipartHttpServletRequest
+import org.springframework.web.multipart.support.AbstractMultipartHttpServletRequest
+import org.springframework.web.multipart.support.DefaultMultipartHttpServletRequest
+import org.grails.web.servlet.mvc.GrailsWebRequest
+import org.springframework.web.context.request.RequestContextHolder
 
 class ProfileControllerSpec extends Specification implements ControllerUnitTest<ProfileController> {
 
@@ -82,76 +89,6 @@ class ProfileControllerSpec extends Specification implements ControllerUnitTest<
         response.status == 200
         response.contentType == "image/png"
         response.contentAsByteArray[0..3] == ([0x89, 0x50, 0x4e, 0x47] as byte[])
-    }
-
-    def "soundReplacementRequiresDraft should reject replacing a published sound without a draft"() {
-        given:
-        params.opusId = "opus"
-        params.profileId = "profile"
-
-        def file = Mock(org.springframework.web.multipart.MultipartFile)
-        def attachment = [type: "sound", uuid: "sound123"]
-
-        when:
-        boolean requiresDraft = controller.soundReplacementRequiresDraft(attachment, file)
-
-        then:
-        1 * profileService.getProfile("opus", "profile", false) >> [
-            profile: [
-                hasDraft: false,
-                lastPublished: new Date()
-            ]
-        ]
-
-        requiresDraft == true
-    }
-
-    def "soundReplacementRequiresDraft should allow replacement when a draft exists"() {
-        given:
-        params.opusId = "opus"
-        params.profileId = "profile"
-
-        def file = Mock(org.springframework.web.multipart.MultipartFile)
-        def attachment = [type: "sound", uuid: "sound123"]
-
-        when:
-        boolean requiresDraft = controller.soundReplacementRequiresDraft(attachment, file)
-
-        then:
-        1 * profileService.getProfile("opus", "profile", false) >> [
-            profile: [
-                hasDraft: true,
-                lastPublished: new Date()
-            ]
-        ]
-
-        requiresDraft == false
-    }
-
-    def "soundReplacementRequiresDraft should skip validation for new uploads and metadata only updates"() {
-        given:
-        params.opusId = "opus"
-        params.profileId = "profile"
-
-        def file = Mock(org.springframework.web.multipart.MultipartFile)
-
-        when:
-        def newUpload = controller.soundReplacementRequiresDraft(
-            [type: "sound"], file
-        )
-        def metadataOnly = controller.soundReplacementRequiresDraft(
-            [type: "sound", uuid: "sound123"], null
-        )
-        def documentUpload = controller.soundReplacementRequiresDraft(
-            [type: "document", uuid: "doc123"], file
-        )
-
-        then:
-        !newUpload
-        !metadataOnly
-        !documentUpload
-
-        0 * profileService.getProfile(_, _, _)
     }
 
     def "edit should return a 400 (BAD REQUEST) if a profile id is not provided"() {
@@ -676,4 +613,73 @@ class ProfileControllerSpec extends Specification implements ControllerUnitTest<
         then:
         model.displayMap == true
     }
+
+    def "saveAttachment should forward published sound replacement without requiring a draft"() {
+        given:
+        params.opusId = "opus"
+        params.profileId = "profile"
+
+        def attachment = [
+            type: "sound",
+            uuid: "existing-sound-uuid",
+            filename: "original.mp3"
+        ]
+
+        def file = new MockMultipartFile(
+            "file",
+            "replacement.wav",
+            "audio/wav",
+            "replacement recording".bytes
+        )
+
+        def multipartRequest = new MockMultipartHttpServletRequest()
+        multipartRequest.addFile(file)
+        multipartRequest.addParameter("data", JsonOutput.toJson(attachment))
+        multipartRequest.addParameter("opusId", "opus")
+        multipartRequest.addParameter("profileId", "profile")
+        def actualMultipartRequest = new DefaultMultipartHttpServletRequest(
+            multipartRequest,
+            multipartRequest.multiFileMap,
+            multipartRequest.parameterMap,
+            [:]
+        )
+
+        def originalAttributes =
+            RequestContextHolder.currentRequestAttributes() as GrailsWebRequest
+
+        def multipartWebRequest = new GrailsWebRequest(
+            actualMultipartRequest,
+            response,
+            servletContext,
+            originalAttributes.applicationContext
+        )
+
+        RequestContextHolder.setRequestAttributes(multipartWebRequest)
+
+        when:
+        try {
+            assert controller.request.is(actualMultipartRequest)
+            assert controller.request.getParameter("data")
+            assert controller.request instanceof AbstractMultipartHttpServletRequest
+
+            controller.saveAttachment()
+        } finally {
+            RequestContextHolder.setRequestAttributes(originalAttributes)
+        }
+
+        then:
+        1 * profileService.saveAttachment(
+            "opus",
+            "profile",
+            { Map metadata ->
+                metadata.type == "sound" &&
+                    metadata.uuid == "existing-sound-uuid" &&
+                    metadata.filename == "original.mp3"
+            },
+            actualMultipartRequest
+        ) >> [statusCode: 200, resp: [:]]
+
+        0 * profileService.getProfile(_, _, _)
+    }
+
 }
