@@ -693,8 +693,10 @@ class ProfileController extends BaseController {
         if (!params.opusId || !params.profileId || !params.attachmentId) {
             badRequest "opusId, profileId and attachmentId are required parameters"
         } else {
-            String soundUrl = g.createLink(controller: 'profile', action: 'streamSound', absolute: true,
-                    params: [opusId: params.opusId, profileId: params.profileId, attachmentId: params.attachmentId])
+            String soundUrl = g.createLink(
+                uri: "/opus/${params.opusId}/profile/${params.profileId}/sound/${params.attachmentId}",
+                absolute: true
+            )
             byte[] png = QRCode.from(soundUrl).to(net.glxn.qrgen.image.ImageType.PNG).withSize(180, 180).stream().toByteArray()
             response.contentType = 'image/png'
             response.contentLength = png.length
