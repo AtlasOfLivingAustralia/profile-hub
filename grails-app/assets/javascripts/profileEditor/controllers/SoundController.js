@@ -22,12 +22,19 @@
         };
 
         self.rawUrl = function(sound) {
-            return util.contextRoot() + "/opus/" + encodeURIComponent(self.opusId) + "/profile/" +
-                encodeURIComponent(self.profileId) + "/sound/" + encodeURIComponent(sound.uuid);
+            if (!sound || !sound.uuid ||
+                !self.profile || !self.profile.uuid ||
+                !self.opus || !self.opus.uuid) {
+                return null;
+            }
+
+            return util.contextRoot() + "/opus/" + encodeURIComponent(self.opus.uuid) + "/profile/" +
+                encodeURIComponent(self.profile.uuid) + "/sound/" + encodeURIComponent(sound.uuid);
         };
 
         self.qrUrl = function(sound) {
-            return self.rawUrl(sound) + "/qr";
+            var url = self.rawUrl(sound);
+            return url ? url + "/qr" : null;
         };
 
         self.savePrimarySound = function() {
@@ -110,6 +117,7 @@
             restrict: 'E',
             scope: {
                 profile: '=',
+                opus: '=',
                 readonly: '='
             },
             controller: ['$modal', 'util', 'profileService', 'messageService', SoundController],

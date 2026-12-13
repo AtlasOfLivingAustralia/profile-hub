@@ -157,3 +157,60 @@ describe("SoundUploadController tests", function () {
         expect(modalInstance.close).not.toHaveBeenCalled();
     });
 });
+
+describe("Sounds directive URL tests", function () {
+    var scope;
+    var element;
+    var soundCtrl;
+
+    beforeEach(module("profileEditor"));
+
+    beforeEach(inject(function (
+        $compile, $rootScope, $q, $templateCache,
+        _profileService_, _util_
+    ) {
+        scope = $rootScope.$new();
+
+        // These are permanent UUIDs, not URL-derived names.
+        scope.opus = {
+            uuid: "11111111-1111-4111-8111-111111111111"
+        };
+        scope.profile = {
+            uuid: "22222222-2222-4222-8222-222222222222",
+            attachments: []
+        };
+        scope.readonly = function () {
+            return true;
+        };
+
+        spyOn(_util_, "contextRoot").and.returnValue("/context");
+        spyOn(_util_, "getEntityId").and.returnValue("old-name");
+
+        spyOn(_profileService_, "getAttachmentMetadata")
+            .and.returnValue($q.when([]));
+
+        $templateCache.put("/profileEditor/sounds.htm", "<div></div>");
+
+        element = $compile(
+            '<sounds profile="profile" opus="opus" readonly="readonly"></sounds>'
+        )(scope);
+
+        scope.$digest();
+
+        soundCtrl = element.isolateScope().soundCtrl;
+    }));
+
+    it("should generate permanent UUID-based sound and QR URLs", function () {
+        var sound = {
+            uuid: "33333333-3333-4333-8333-333333333333"
+        };
+
+        var expectedUrl =
+            "/context/opus/11111111-1111-4111-8111-111111111111" +
+            "/profile/22222222-2222-4222-8222-222222222222" +
+            "/sound/33333333-3333-4333-8333-333333333333";
+
+        expect(soundCtrl.rawUrl(sound)).toBe(expectedUrl);
+        expect(soundCtrl.qrUrl(sound)).toBe(expectedUrl + "/qr");
+    });
+});

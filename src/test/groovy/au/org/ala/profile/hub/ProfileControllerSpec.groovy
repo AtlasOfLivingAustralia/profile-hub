@@ -11,6 +11,11 @@ import org.springframework.web.multipart.support.AbstractMultipartHttpServletReq
 import org.springframework.web.multipart.support.DefaultMultipartHttpServletRequest
 import org.grails.web.servlet.mvc.GrailsWebRequest
 import org.springframework.web.context.request.RequestContextHolder
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.client.j2se.BufferedImageLuminanceSource
+import com.google.zxing.common.HybridBinarizer
+import javax.imageio.ImageIO
 
 class ProfileControllerSpec extends Specification implements ControllerUnitTest<ProfileController> {
 
@@ -89,6 +94,45 @@ class ProfileControllerSpec extends Specification implements ControllerUnitTest<
         response.status == 200
         response.contentType == "image/png"
         response.contentAsByteArray[0..3] == ([0x89, 0x50, 0x4e, 0x47] as byte[])
+    }
+
+
+    def "soundQrCode should encode a permanent UUID-based sound URL"() {
+        given:
+        String opusUuid = "11111111-1111-4111-8111"
+        String profileUuid = "22222222-2222-4222-8222"
+        String soundUuid = "33333333-3333-4333-8333"
+
+        params.opusId = opusUuid
+        params.profileId = profileUuid
+        params.attachmentId = soundUuid
+
+        when:
+        controller.soundQrCode()
+
+        then:
+        response.status == 200
+        response.contentType == "image/png"
+
+        when:
+        def image = ImageIO.read(
+            new ByteArrayInputStream(response.contentAsByteArray)
+        )
+
+        def bitmap = new BinaryBitmap(
+            new HybridBinarizer(
+                new BufferedImageLuminanceSource(image)
+            )
+        )
+
+        String encodedUrl = new MultiFormatReader().decode(bitmap).text
+
+        then:
+        encodedUrl.endsWith(
+            "/opus/${opusUuid}/profile/${profileUuid}/sound/${soundUuid}"
+        )
+        !encodedUrl.contains("?")
+        !encodedUrl.contains("/profile/streamSound")
     }
 
     def "edit should return a 400 (BAD REQUEST) if a profile id is not provided"() {

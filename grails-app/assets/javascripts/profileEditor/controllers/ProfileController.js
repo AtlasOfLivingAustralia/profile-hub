@@ -110,12 +110,16 @@ profileEditor.controller('ProfileController',
     };
 
     self.soundUrl = function(sound) {
-        if (!sound || !self.profile) {
+        if (!sound || !sound.uuid ||
+            !self.profile || !self.profile.uuid ||
+            !self.opus || !self.opus.uuid) {
             return null;
         }
-        return util.contextRoot() + "/opus/" + encodeURIComponent(self.opusId) + "/profile/" +
+
+        return util.contextRoot() + "/opus/" + encodeURIComponent(self.opus.uuid) + "/profile/" +
             encodeURIComponent(self.profile.uuid) + "/sound/" + encodeURIComponent(sound.uuid);
     };
+
     function updatePrimaryAudio() {
         if (!self.profile) {
             return;

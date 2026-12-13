@@ -110,7 +110,9 @@ describe("ProfileController tests", function () {
                 authorship: [],
                 classification: []
             },
-            opus: {}
+            opus: {
+                uuid: "opus-uuid-123"
+            }
         });
 
         scope.profileCtrl.loadProfile();
@@ -119,7 +121,7 @@ describe("ProfileController tests", function () {
         expect(scope.profileCtrl.primaryAudio).toBeUndefined();
         expect(scope.profileCtrl.primarySound.uuid).toBe("sound1");
         expect(scope.profileCtrl.soundUrl(scope.profileCtrl.primarySound)).toBe(
-            "/context/opus/profileId/profile/" + PROFILE_ID + "/sound/sound1");
+            "/context/opus/opus-uuid-123/profile/" + PROFILE_ID + "/sound/sound1");
     });
 
     it("should refresh the uploaded primary sound when attachments are replaced", function () {
