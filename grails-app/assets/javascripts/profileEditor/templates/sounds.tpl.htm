@@ -15,6 +15,10 @@
                     <source ng-src="{{soundCtrl.rawUrl(sound)}}" type="{{sound.contentType}}">
                     Your browser does not support audio playback.
                 </audio>
+                <audio controls preload="metadata" class="full-width" audio-source-reload="soundCtrl.rawUrl(sound)">
+                    <source ng-src="{{soundCtrl.rawUrl(sound)}}" type="{{sound.contentType}}">
+                    Your browser does not support audio playback.
+                </audio>
                 <p ng-if="sound.description">{{sound.description}}</p>
                 <div class="citation" ng-if="sound.creator || sound.rightsHolder || sound.createdDate">
                     <span ng-if="sound.creator">{{sound.creator}}</span>
