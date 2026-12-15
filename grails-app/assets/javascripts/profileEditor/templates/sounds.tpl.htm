@@ -11,7 +11,8 @@
         <div class="row padding-bottom-2" ng-repeat="sound in soundCtrl.sounds track by sound.uuid">
             <div class="col-md-8">
                 <h5>{{sound.title}}</h5>
-                <audio controls preload="metadata" class="full-width" audio-source-reload="soundCtrl.rawUrl(sound)">
+                <audio controls preload="metadata" class="full-width" audio-source-reload="soundCtrl.rawUrl(sound)"
+                       audio-reload-version="soundCtrl.audioReloadVersions[sound.uuid]">
                     <source ng-src="{{soundCtrl.rawUrl(sound)}}" type="{{sound.contentType}}">
                     Your browser does not support audio playback.
                 </audio>

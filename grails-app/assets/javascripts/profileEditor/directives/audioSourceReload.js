@@ -6,16 +6,20 @@
         return {
             restrict: "A",
             scope: {
-                audioSourceReload: "="
+                audioSourceReload: "=",
+                audioReloadVersion: "=?"
             },
             link: function(scope, element) {
-                scope.$watch("audioSourceReload", function(newUrl) {
-                    if (newUrl) {
-                        $timeout(function() {
-                            element[0].load();
-                        }, 0);
+                scope.$watchGroup(
+                    ["audioSourceReload", "audioReloadVersion"],
+                    function(values) {
+                        if (values[0]) {
+                            $timeout(function() {
+                                element[0].load();
+                            }, 0);
+                        }
                     }
-                });
+                );
             }
         };
     });

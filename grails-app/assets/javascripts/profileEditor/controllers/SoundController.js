@@ -7,17 +7,20 @@
         self.isReadOnly = self.readonly();
         self.isEditable = !self.isReadOnly;
         self.sounds = [];
+        self.audioReloadVersions = {};
         self.opusId = util.getEntityId("opus");
         self.profileId = util.getEntityId("profile");
 
         self.refresh = function() {
-            profileService.getAttachmentMetadata(self.opusId, self.profileId, null).then(function(attachments) {
+            return profileService.getAttachmentMetadata(self.opusId, self.profileId, null).then(function(attachments) {
                 self.profile.attachments = attachments;
                 self.sounds = _.filter(attachments, function(attachment) {
                     return attachment.type === 'sound';
                 });
+                return true;
             }, function() {
                 messageService.alert("An error occurred while retrieving sounds");
+                return false;
             });
         };
 
@@ -106,7 +109,14 @@
                 }
             });
 
-            dialog.result.then(self.refresh);
+            dialog.result.then(function(result) {
+                self.refresh().then(function(refreshed) {
+                    if (refreshed && result && result.fileReplaced && result.soundUuid) {
+                        self.audioReloadVersions[result.soundUuid] =
+                            (self.audioReloadVersions[result.soundUuid] || 0) + 1;
+                    }
+                });
+            });
         }
 
         self.refresh();
@@ -162,7 +172,10 @@
                 data: self.metadata
             }).success(function() {
                 $cacheFactory.get('$http').removeAll();
-                $modalInstance.close();
+                $modalInstance.close({
+                    soundUuid: self.metadata.uuid,
+                    fileReplaced: !!file
+                });
             }).error(function(data) {
                 var errorMessage = typeof data === 'string' ? data :
                     (data && data.error ? data.error : null);
