@@ -87,6 +87,8 @@ profileEditor.run(function ($rootScope, config) {
             CKEDITOR.List,
             CKEDITOR.Indent,
             CKEDITOR.Font,
+            CKEDITOR.Table,
+            CKEDITOR.TableToolbar,
             InsertImage,
             CKEDITOR.Essentials
         ],
@@ -112,9 +114,17 @@ profileEditor.run(function ($rootScope, config) {
                 'fontColor',
                 '|',
                 'insertImage',
+                'insertTable',
                 '|',
                 'undo',
                 'redo'
+            ]
+        },
+        table: {
+            contentToolbar: [
+                'tableColumn',
+                'tableRow',
+                'mergeTableCells'
             ]
         }
     };

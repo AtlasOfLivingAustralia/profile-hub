@@ -120,4 +120,47 @@ describe('Directive: ckeditor', function () {
     function isFirefox() {
         return window.navigator.userAgent.indexOf("Firefox") >= 0
     }
+
+    it("toolbar should have insert table button", function () {
+        var toolbar = element.find(".ck.ck-toolbar__items");
+
+        expect(testScope.richTextFullToolbar.toolbar.items)
+            .toContain('insertTable');
+
+        expect(toolbar.find('button[data-cke-tooltip-text="Insert table"]').length)
+            .toBe(1);
+    });
+
+    it("table content should appear in editor when model changes", function (done) {
+        var tableHtml =
+            "<figure class='table'>" +
+            "<table><tbody>" +
+            "<tr><td>Species</td><td>Habitat</td></tr>" +
+            "<tr><td>Species A</td><td>Woodland</td></tr>" +
+            "</tbody></table>" +
+            "</figure>";
+
+        setTimeout(function () {
+            element.find("textarea").on("ckeditor:editorupdated", function (event, data) {
+                if (data.value === tableHtml) {
+                    setTimeout(function () {
+                        var ck = element.find(".ck.ck-content.ck-editor__editable");
+                        var table = ck.find("table");
+
+                        expect(table.length).toBe(1);
+                        expect(table.find("tr").length).toBe(2);
+                        expect(table.find("td").length).toBe(4);
+                        expect(table.find("td").eq(0).text()).toBe("Species");
+                        expect(table.find("td").eq(3).text()).toBe("Woodland");
+
+                        done();
+                    }, 0);
+                }
+            });
+
+            testScope.data = tableHtml;
+            testScope.$digest();
+        }, 0);
+    });
+
 });
