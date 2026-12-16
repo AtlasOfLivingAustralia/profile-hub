@@ -40,3 +40,20 @@ a.disabled {
     min-height: 130px;
     max-height: 400px;
 }
+
+/* Table formatting for rendered profile content */
+.display-text table {
+    border-collapse: collapse;
+    margin: 1em 0;
+    max-width: 100%;
+}
+
+.display-text table td,
+.display-text table th {
+    border: 1px solid #bfbfbf;
+    padding: 0.4em;
+}
+
+.display-text table th {
+    font-weight: bold;
+}
