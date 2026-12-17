@@ -70,7 +70,7 @@ module.exports = function (config) {
             'grails-app/assets/thirdparty/angular-truncate/truncate.js',
             'grails-app/assets/thirdparty/angular-inview/angular-inview-1.5.6.js',
             'grails-app/assets/thirdparty/ngStorage/ngStorage-0.3.10.min.js',
-            'grails-app/assets/thirdparty/underscore/underscore-1.8.3.min.js',
+            'grails-app/assets/thirdparty/underscore/underscore-1.13.8.min.js',
             'grails-app/assets/thirdparty/dualMultiselect/dualmultiselect.min.js',
             'grails-app/assets/javascripts/profileEditor/profiles.js',
             'grails-app/assets/javascripts/profileEditor/utils/*.js',

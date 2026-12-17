@@ -25,7 +25,7 @@
 //= require angular-inview/angular-inview-1.5.6.js
 //= require ngStorage/ngStorage-0.3.10.min.js
 //= require angular-truncate/truncate.js
-//= require underscore/underscore-1.8.3.min.js
+//= require underscore/underscore-1.13.8.min.js
 //= require ala-keyplayer/jquery.keybase.key.js
 //= require dualMultiselect/dualmultiselect.min.js
 //= require colorjs/color.min.js
