@@ -163,4 +163,60 @@ describe('Directive: ckeditor', function () {
         }, 0);
     });
 
+    it("should configure table properties, cell properties and captions", function () {
+        var config = testScope.richTextFullToolbar;
+
+        expect(config.plugins).toContain(CKEDITOR.TableProperties);
+        expect(config.plugins).toContain(CKEDITOR.TableCellProperties);
+        expect(config.plugins).toContain(CKEDITOR.TableCaption);
+
+        expect(config.table.contentToolbar).toContain('tableProperties');
+        expect(config.table.contentToolbar).toContain('tableCellProperties');
+        expect(config.table.contentToolbar).toContain('toggleTableCaption');
+    });
+
+    it("should render table properties, cell properties and captions", function (done) {
+        var tableHtml =
+            '<figure class="table" style="width:75%;">' +
+            '<table style="background-color:#00ff00;">' +
+            '<tbody>' +
+            '<tr>' +
+            '<td style="text-align:center;">Species</td>' +
+            '<td>Habitat</td>' +
+            '</tr>' +
+            '<tr><td>Species A</td><td>Woodland</td></tr>' +
+            '</tbody>' +
+            '</table>' +
+            '<figcaption>Species information</figcaption>' +
+            '</figure>';
+
+        setTimeout(function () {
+            element.find("textarea").on("ckeditor:editorupdated", function (event, data) {
+                if (data.value === tableHtml) {
+                    setTimeout(function () {
+                        var ck = element.find(".ck.ck-content.ck-editor__editable");
+                        var figure = ck.find("figure.table");
+                        var table = figure.find("table");
+                        var caption = figure.find("figcaption");
+                        var cell = table.find("td").eq(0);
+
+                        expect(figure.length).toBe(1);
+                        expect(table.length).toBe(1);
+                        expect(caption.length).toBe(1);
+                        expect(caption.text()).toBe("Species information");
+
+                        expect(figure[0].style.width).toBe("75%");
+                        expect(table[0].style.backgroundColor).toBe("rgb(0, 255, 0)");
+                        expect(cell[0].style.textAlign).toBe("center");
+
+                        done();
+                    }, 0);
+                }
+            });
+
+            testScope.data = tableHtml;
+            testScope.$digest();
+        }, 0);
+    });
+
 });

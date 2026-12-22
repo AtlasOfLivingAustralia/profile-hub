@@ -89,6 +89,9 @@ profileEditor.run(function ($rootScope, config) {
             CKEDITOR.Font,
             CKEDITOR.Table,
             CKEDITOR.TableToolbar,
+            CKEDITOR.TableProperties,
+            CKEDITOR.TableCellProperties,
+            CKEDITOR.TableCaption,
             InsertImage,
             CKEDITOR.Essentials
         ],
@@ -124,7 +127,10 @@ profileEditor.run(function ($rootScope, config) {
             contentToolbar: [
                 'tableColumn',
                 'tableRow',
-                'mergeTableCells'
+                'mergeTableCells',
+                'tableProperties',
+                'tableCellProperties',
+                'toggleTableCaption'
             ]
         }
     };
