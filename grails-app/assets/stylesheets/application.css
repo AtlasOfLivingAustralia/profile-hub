@@ -57,3 +57,8 @@ a.disabled {
 .display-text table th {
     font-weight: bold;
 }
+
+/* Avoid extra spacing within CKEditor table figures */
+.display-text.ck-content figure.table > table {
+    margin: 0;
+}
